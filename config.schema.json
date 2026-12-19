@@ -1,0 +1,54 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "host": {
+        "title": "Broadlink RM IP Address",
+        "type": "string",
+        "required": true,
+        "placeholder": "192.168.1.100",
+        "discover": {
+          "action": "discover",
+          "params": {},
+          "valueKey": "ip",
+          "labelKey": "name",
+          "hint": "Tap Scan to find your Broadlink RM on the network"
+        }
+      },
+      "mac": {
+        "title": "MAC Address",
+        "type": "string",
+        "required": false,
+        "advanced": true,
+        "placeholder": "34:ea:34:xx:xx:xx"
+      },
+      "devices": {
+        "title": "IR Devices",
+        "type": "array",
+        "advanced": true,
+        "description": "Add each device you control with learned IR hex codes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Device Name",
+              "type": "string",
+              "description": "Friendly name like TV, AC, Soundbar"
+            },
+            "onCode": {
+              "title": "ON IR Code (hex)",
+              "type": "string",
+              "description": "Hex IR code from learning mode for power ON"
+            },
+            "offCode": {
+              "title": "OFF IR Code (hex)",
+              "type": "string",
+              "description": "Hex IR code from learning mode for power OFF"
+            }
+          },
+          "required": ["name"]
+        }
+      }
+    }
+  }
+}

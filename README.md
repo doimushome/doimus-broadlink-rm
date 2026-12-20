@@ -13,7 +13,26 @@ Broadlink RM IR/RF blasters — learn and replay IR codes for AV and appliance c
 |---|---|---|
 | `host` | string | Broadlink RM IP address (required) |
 | `mac` | string | MAC address (optional) |
-| `devices` | array | IR devices: each entry as `{ "name": "TV", "onCode": "hex...", "offCode": "hex..." }` |
+| `devices` | array | IR devices: `{ "name": "TV", "type": "switch", "onCode": "hex...", "offCode": "hex..." }` |
+
+Supported device types: `switch`, `light`, `fan` (all use `onCode`/`offCode`) and
+`air_conditioner`. An air conditioner can use `onCode`/`offCode` plus a `codes`
+table of learned IR rows with `mode` (cool/heat/fan/dry/auto), `temperature`
+(°C), `fan_speed` (auto/low/medium/high) and `code`; leave a field as `any`
+(or empty temperature) to match multiple states. The most specific matching
+row is sent whenever the AC is on and mode, temperature or fan speed changes.
+
+```json
+{
+  "name": "Living AC",
+  "type": "air_conditioner",
+  "offCode": "26...",
+  "codes": [
+    { "mode": "cool", "temperature": 24, "fan_speed": "auto", "code": "26..." },
+    { "mode": "heat", "temperature": "any", "fan_speed": "any", "code": "26..." }
+  ]
+}
+```
 
 ## License
 

@@ -1,6 +1,6 @@
 {
   "name": "doimus-broadlink-rm",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "description": "Doimus plugin for Broadlink RM IR/RF blasters",
   "license": "Apache-2.0",
   "author": "Matteo Crippa",
@@ -9,6 +9,9 @@
     "type": "native"
   },
   "dependencies": {},
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/doimushome/doimus-broadlink-rm.git"

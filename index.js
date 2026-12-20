@@ -1,6 +1,7 @@
 "use strict";
 const os = require("os");
 const { BroadlinkRM } = require("./broadlink");
+const { normalizeDevice, applyCommand } = require("./ir-devices");
 
 let rm = null;
 const irDevices = new Map();
@@ -153,25 +154,20 @@ module.exports = {
         api.updateDeviceState("broadlink-rm", { online: true });
 
         const devices = config.devices || [];
-        for (const dev of devices) {
-          const name = dev?.name;
-          if (!name) continue;
+        for (const rawDev of devices) {
+          const dev = normalizeDevice(rawDev);
+          if (!dev) continue;
 
-          const did = "ir-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
-          irDevices.set(did, {
-            name,
-            onCode: dev.onCode || "",
-            offCode: dev.offCode || "",
-          });
+          irDevices.set(dev.id, dev);
           api.registerDevice({
-            id: did,
-            name: name,
-            type: "switch",
-            capabilities: ["on"],
-            state: { on: false },
+            id: dev.id,
+            name: dev.name,
+            type: dev.type,
+            capabilities: dev.capabilities,
+            state: { ...dev.state },
+            metadata: dev.metadata,
           });
-          log("info", "Registered IR device: " + name);
+          log("info", `Registered IR ${dev.type}: ${dev.name}`);
         }
 
         log("info", 
@@ -188,19 +184,22 @@ module.exports = {
       if (!dev) return;
 
       try {
-        if (key === "on") {
-          const code = value ? dev.onCode : dev.offCode;
-          if (code) {
-            await rm.sendIR(code);
-            api.updateDeviceState(deviceId, { on: !!value });
-            log("info", 
-              "Sent IR to " + dev.name + ": " + (value ? "ON" : "OFF"),
-            );
-          } else {
-            log("warn", 
-              "No IR code for " + dev.name + " -> " + (value ? "ON" : "OFF"),
-            );
+        const result = applyCommand(dev, dev.state, key, value);
+        if (!result) {
+          log("warn", `Unsupported command for ${dev.name}: ${key}`);
+          return;
+        }
+        if (result.send !== false) {
+          if (!result.code) {
+            log("warn", `No IR code for ${dev.name}: ${key}=${value}`);
+            return;
           }
+          await rm.sendIR(result.code);
+        }
+        dev.state = result.state;
+        api.updateDeviceState(deviceId, { ...result.state });
+        if (result.code) {
+          log("info", `Sent IR to ${dev.name}: ${key}=${value}`);
         }
       } catch (err) {
         log("error", "Command failed for " + deviceId + ": " + err.message);

@@ -35,6 +35,17 @@
               "type": "string",
               "description": "Friendly name like TV, AC, Soundbar"
             },
+            "type": {
+              "title": "Device Type",
+              "type": "string",
+              "default": "switch",
+              "oneOf": [
+                { "title": "Switch", "enum": ["switch"] },
+                { "title": "Light", "enum": ["light"] },
+                { "title": "Fan", "enum": ["fan"] },
+                { "title": "Air conditioner", "enum": ["air_conditioner"] }
+              ]
+            },
             "onCode": {
               "title": "ON IR Code (hex)",
               "type": "string",
@@ -44,6 +55,65 @@
               "title": "OFF IR Code (hex)",
               "type": "string",
               "description": "Hex IR code from learning mode for power OFF"
+            },
+            "min_temp": {
+              "title": "Minimum AC temperature (°C)",
+              "type": "integer",
+              "default": 16,
+              "advanced": true
+            },
+            "max_temp": {
+              "title": "Maximum AC temperature (°C)",
+              "type": "integer",
+              "default": 30,
+              "advanced": true
+            },
+            "codes": {
+              "title": "Air conditioner code table",
+              "type": "array",
+              "advanced": true,
+              "description": "Rows of learned IR codes. Leave mode, temperature or fan speed as Any to match more states; the most specific matching row is sent.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "title": "Mode",
+                    "type": "string",
+                    "default": "any",
+                    "oneOf": [
+                      { "title": "Any", "enum": ["any"] },
+                      { "title": "Cool", "enum": ["cool"] },
+                      { "title": "Heat", "enum": ["heat"] },
+                      { "title": "Fan", "enum": ["fan"] },
+                      { "title": "Dry", "enum": ["dry"] },
+                      { "title": "Auto", "enum": ["auto"] }
+                    ]
+                  },
+                  "temperature": {
+                    "title": "Temperature (°C)",
+                    "type": "integer",
+                    "description": "Leave empty to match any temperature"
+                  },
+                  "fan_speed": {
+                    "title": "Fan speed",
+                    "type": "string",
+                    "default": "any",
+                    "oneOf": [
+                      { "title": "Any", "enum": ["any"] },
+                      { "title": "Auto", "enum": ["auto"] },
+                      { "title": "Low", "enum": ["low"] },
+                      { "title": "Medium", "enum": ["medium"] },
+                      { "title": "High", "enum": ["high"] }
+                    ]
+                  },
+                  "code": {
+                    "title": "IR Code (hex)",
+                    "type": "string",
+                    "required": true
+                  }
+                },
+                "required": ["code"]
+              }
             }
           },
           "required": ["name"]

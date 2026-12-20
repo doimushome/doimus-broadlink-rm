@@ -62,10 +62,9 @@ function normalizeDevice(dev) {
   const onCode = cleanHex(dev.onCode);
   const offCode = cleanHex(dev.offCode);
   const codes = normalizeCodes(dev.codes);
-  const minTemp = clampNumber(dev.min_temp ?? dev.minTemp, 16, 5, 35);
-  const maxTemp = clampNumber(dev.max_temp ?? dev.maxTemp, 30, minTemp + 1, 45);
-
   if (type === "air_conditioner") {
+    const minTemp = clampNumber(dev.min_temp ?? dev.minTemp, 16, 5, 35);
+    const maxTemp = clampNumber(dev.max_temp ?? dev.maxTemp, 30, minTemp + 1, 45);
     const state = {
       on: false,
       mode: "cool",
@@ -139,8 +138,6 @@ function normalizeDevice(dev) {
     onCode,
     offCode,
     codes: [],
-    minTemp,
-    maxTemp,
     capabilities: ["on"],
     state: { on: false },
     metadata: { icon: icons[type] || "switch" },
@@ -213,12 +210,7 @@ function applyCommand(device, currentState, key, value) {
 }
 
 module.exports = {
-  DEVICE_TYPES,
-  AC_MODES,
-  FAN_SPEEDS,
   normalizeDevice,
-  normalizeCodes,
-  resolveACCode,
   applyCommand,
-  cleanHex,
+  resolveACCode,
 };

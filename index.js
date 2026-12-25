@@ -69,9 +69,6 @@ async function probeBroadlink(ip) {
 // bound by the action timeout.
 const DEFAULT_BUDGET_MS = 14000;
 
-// "192.168.1.50" and "192.168.1.0/24" both name the 192.168.1 range, and a
-// bare "192.168.1" is already one — stripping the last octet unconditionally
-// would sweep 192.168.0 by mistake.
 async function discoverBroadlinkCandidates(budgetMs = DEFAULT_BUDGET_MS) {
   const { subnets, own } = scanNetwork();
   const prefixes = subnets.filter((p) => p !== own);
@@ -89,9 +86,7 @@ async function discoverBroadlinkCandidates(budgetMs = DEFAULT_BUDGET_MS) {
       if (Date.now() >= deadline) break;
       const batch = ips.slice(i, i + BATCH);
       const results = await Promise.all(batch.map(probeBroadlink));
-      for (const r of results) {
-        if (r) found.push(r);
-      }
+      found.push(...results.filter(Boolean));
     }
 
     // Devices found on this subnet end the search; the remaining subnets

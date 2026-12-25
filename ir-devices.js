@@ -9,6 +9,11 @@ const AC_MODES = ["cool", "heat", "fan", "dry", "auto"];
 const FAN_SPEEDS = ["auto", "low", "medium", "high"];
 const ANY = "any";
 
+// The UI labels for the AC enumerations are just the capitalized enum values.
+function optionLabel(value) {
+  return { value, label: value[0].toUpperCase() + value.slice(1) };
+}
+
 function cleanHex(value) {
   if (typeof value !== "string") return "";
   const cleaned = value.replace(/[^0-9a-fA-F]/g, "");
@@ -94,13 +99,7 @@ function normalizeDevice(dev) {
                   type: "segment",
                   key: "mode",
                   label: "Mode",
-                  options: [
-                    { value: "cool", label: "Cool" },
-                    { value: "heat", label: "Heat" },
-                    { value: "fan", label: "Fan" },
-                    { value: "dry", label: "Dry" },
-                    { value: "auto", label: "Auto" },
-                  ],
+                  options: AC_MODES.map(optionLabel),
                 },
                 {
                   type: "stepper",
@@ -115,12 +114,7 @@ function normalizeDevice(dev) {
                   type: "segment",
                   key: "fan_speed",
                   label: "Fan speed",
-                  options: [
-                    { value: "auto", label: "Auto" },
-                    { value: "low", label: "Low" },
-                    { value: "medium", label: "Medium" },
-                    { value: "high", label: "High" },
-                  ],
+                  options: FAN_SPEEDS.map(optionLabel),
                 },
               ],
             },
@@ -130,7 +124,6 @@ function normalizeDevice(dev) {
     };
   }
 
-  const icons = { switch: "switch", light: "light", fan: "fan" };
   return {
     id,
     name,
@@ -140,7 +133,7 @@ function normalizeDevice(dev) {
     codes: [],
     capabilities: ["on"],
     state: { on: false },
-    metadata: { icon: icons[type] || "switch" },
+    metadata: { icon: type },
   };
 }
 
